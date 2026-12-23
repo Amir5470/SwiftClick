@@ -105,8 +105,7 @@ fn configure_macos_pill_inner<R: Runtime>(pill: &tauri::WebviewWindow<R>) {
     if let Ok(ptr) = pill.ns_window() {
         let ns_window = unsafe { &*(ptr as *const NSWindow) };
         ns_window.setCollectionBehavior(
-            NSWindowCollectionBehavior::CanJoinAllSpaces
-                | NSWindowCollectionBehavior::FullScreenAuxiliary
+            NSWindowCollectionBehavior::CanJoinAllApplications
                 | NSWindowCollectionBehavior::Stationary
                 | NSWindowCollectionBehavior::IgnoresCycle,
         );

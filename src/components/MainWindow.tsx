@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
-  KeyRound,
+  Key,
   Settings,
   SlidersHorizontal,
   Sparkles,
@@ -19,7 +19,7 @@ const NAV_ITEMS: { id: TabId; label: string; Icon: typeof SlidersHorizontal }[] 
   { id: "general", label: "General", Icon: SlidersHorizontal },
   { id: "settings", label: "Settings", Icon: Settings },
   { id: "account", label: "Account", Icon: User },
-  { id: "license", label: "License", Icon: KeyRound },
+  { id: "license", label: "License", Icon: Key },
 ];
 
 const isMac =
