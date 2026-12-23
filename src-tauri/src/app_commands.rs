@@ -373,10 +373,7 @@ pub fn run_command_action(
     );
 
     if !keep_open {
-        if let Some(pill) = app.get_webview_window("pill") {
-            let _ = app.emit_to("pill", "swiftclick-hide", ());
-            let _ = pill.hide();
-        }
+        crate::hide_pill_window(&app, false);
     }
 
     #[cfg(target_os = "macos")]
@@ -530,10 +527,7 @@ pub fn copy_clipboard_item(
         let _ = pb.setString_forType(&ns_str, unsafe { NSPasteboardTypeString });
 
         if paste {
-            if let Some(pill) = app.get_webview_window("pill") {
-                let _ = app.emit_to("pill", "swiftclick-hide", ());
-                let _ = pill.hide();
-            }
+            crate::hide_pill_window(&app, false);
             if let Ok(guard) = context_state.0.lock() {
                 if let Some(ref ctx) = *guard {
                     send_keystroke_to_target(ctx, "keystroke \"v\" using command down")?;

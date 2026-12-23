@@ -89,11 +89,8 @@ pub fn refocus_pill_window<R: Runtime>(app: &AppHandle<R>) {
                 if let Ok(ptr) = pill.ns_window() {
                     let ns_window = unsafe { &*(ptr as *const NSWindow) };
                     ns_window.orderFrontRegardless();
-                    ns_window.makeKeyAndOrderFront(None);
                 }
-                activate_macos_app();
             }
-            let _ = pill.set_focus();
         }
     });
 }
@@ -105,7 +102,9 @@ fn configure_macos_pill_inner<R: Runtime>(pill: &tauri::WebviewWindow<R>) {
     if let Ok(ptr) = pill.ns_window() {
         let ns_window = unsafe { &*(ptr as *const NSWindow) };
         ns_window.setCollectionBehavior(
-            NSWindowCollectionBehavior::CanJoinAllApplications
+            NSWindowCollectionBehavior::CanJoinAllSpaces
+                | NSWindowCollectionBehavior::FullScreenAuxiliary
+                | NSWindowCollectionBehavior::CanJoinAllApplications
                 | NSWindowCollectionBehavior::Stationary
                 | NSWindowCollectionBehavior::IgnoresCycle,
         );
@@ -123,6 +122,13 @@ fn activate_macos_app() {
         let ns_app = NSApplication::sharedApplication(mtm);
         #[allow(deprecated)]
         ns_app.activateIgnoringOtherApps(true);
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn set_macos_activation_policy<R: Runtime>(app: &AppHandle<R>, policy: tauri::ActivationPolicy) {
+    if let Err(err) = app.set_activation_policy(policy) {
+        eprintln!("Failed to set macOS activation policy: {err}");
     }
 }
 
@@ -147,6 +153,9 @@ fn release_macos_focus_if_background<R: Runtime>(app: &AppHandle<R>) {
 }
 
 fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(target_os = "macos")]
+    set_macos_activation_policy(app, tauri::ActivationPolicy::Regular);
+
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.show();
         let _ = main.set_focus();
@@ -232,6 +241,9 @@ fn position_pill_near_cursor<R: Runtime>(
 }
 
 fn show_pill_window<R: Runtime>(app: &AppHandle<R>, mode: &str) {
+    #[cfg(target_os = "macos")]
+    set_macos_activation_policy(app, tauri::ActivationPolicy::Accessory);
+
     let app_handle = app.clone();
     let mode_owned = mode.to_string();
 
@@ -252,12 +264,8 @@ fn show_pill_window<R: Runtime>(app: &AppHandle<R>, mode: &str) {
                 if let Ok(ptr) = pill.ns_window() {
                     let ns_window = unsafe { &*(ptr as *const NSWindow) };
                     ns_window.orderFrontRegardless();
-                    ns_window.makeKeyAndOrderFront(None);
                 }
-                activate_macos_app();
             }
-
-            let _ = pill.set_focus();
         }
     });
 }
@@ -292,7 +300,7 @@ fn resize_pill(app: AppHandle, view: String) {
     });
 }
 
-fn hide_pill_window<R: Runtime>(app: &AppHandle<R>, restore_focus: bool) {
+pub(crate) fn hide_pill_window<R: Runtime>(app: &AppHandle<R>, restore_focus: bool) {
     if let Some(pill) = app.get_webview_window("pill") {
         let _ = app.emit_to("pill", "swiftclick-hide", ());
         let _ = pill.hide();
@@ -303,6 +311,9 @@ fn hide_pill_window<R: Runtime>(app: &AppHandle<R>, restore_focus: bool) {
         #[cfg(not(target_os = "macos"))]
         let _ = restore_focus;
     }
+
+    #[cfg(target_os = "macos")]
+    set_macos_activation_policy(app, tauri::ActivationPolicy::Regular);
 }
 
 fn toggle_pill_window<R: Runtime>(app: &AppHandle<R>, mode: &str) {
@@ -493,7 +504,7 @@ pub fn run() {
         )
         .setup(move |app| {
             #[cfg(target_os = "macos")]
-            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            app.set_activation_policy(tauri::ActivationPolicy::Regular);
 
             if let Some(pill) = app.get_webview_window("pill") {
                 #[cfg(target_os = "macos")]
