@@ -1,6 +1,10 @@
+import { Suspense, lazy } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { MainWindow } from "./components/MainWindow";
 import { PillOverlay } from "./components/PillOverlay";
+
+const MainWindow = lazy(() =>
+  import("./components/MainWindow").then((m) => ({ default: m.MainWindow })),
+);
 
 const windowLabel = getCurrentWindow().label;
 
@@ -9,7 +13,15 @@ if (windowLabel === "pill") {
 }
 
 function App() {
-  return windowLabel === "pill" ? <PillOverlay /> : <MainWindow />;
+  if (windowLabel === "pill") {
+    return <PillOverlay />;
+  }
+
+  return (
+    <Suspense fallback={null}>
+      <MainWindow />
+    </Suspense>
+  );
 }
 
 export default App;

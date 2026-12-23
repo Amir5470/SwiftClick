@@ -7,8 +7,11 @@ import {
   SlidersHorizontal,
   Sparkles,
   User,
-  Zap,
 } from "lucide-react";
+import sidebarMark from "../assets/swiftclick_sidebar_mark_ready.png";
+import { initAnalytics } from "../lib/firebase";
+import { AccountTab } from "./AccountTab";
+import { LicenseTab } from "./LicenseTab";
 
 type TabId = "general" | "settings" | "account" | "license";
 
@@ -30,6 +33,8 @@ export function MainWindow() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    initAnalytics();
+
     invoke<boolean>("get_hotkeys_enabled")
       .then((enabled) => setHotkeysEnabled(enabled))
       .catch(() => {});
@@ -69,11 +74,14 @@ export function MainWindow() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">
-            <Zap size={14} strokeWidth={2.4} />
-          </div>
+      <aside className="sidebar" data-tauri-drag-region>
+        <div className="brand" data-tauri-drag-region>
+          <img
+            src={sidebarMark}
+            alt="SwiftClick"
+            className="brand-mark"
+            draggable={false}
+          />
           <span className="brand-name">SwiftClick</span>
         </div>
 
@@ -98,6 +106,7 @@ export function MainWindow() {
       </aside>
 
       <main className="content">
+        <div className="content-drag-strip" data-tauri-drag-region />
         {activeTab === "general" && (
           <>
             <header className="page-header">
@@ -162,10 +171,14 @@ export function MainWindow() {
                   <div className="shortcut-meta">
                     <span className="shortcut-name">App Commands</span>
                     <span className="shortcut-desc">
-                      Context-aware commands for the active window
+                      Context-aware actions for VS Code, browsers, and everything else
                     </span>
                   </div>
-                  <span className="badge">Coming next</span>
+                  <div className="kbd-group">
+                    <kbd className="kbd">{isMac ? "⌘ Cmd" : "Win"}</kbd>
+                    <kbd className="kbd">⇧ Shift</kbd>
+                    <kbd className="kbd">Space</kbd>
+                  </div>
                 </div>
               </div>
             </section>
@@ -186,29 +199,9 @@ export function MainWindow() {
           </>
         )}
 
-        {activeTab === "account" && (
-          <>
-            <header className="page-header">
-              <h1 className="page-title">Account</h1>
-              <p className="page-subtitle">Sign in to sync your SwiftClick settings.</p>
-            </header>
-            <section className="card empty-state">
-              <span>Firebase Auth will be initialized in this window only.</span>
-            </section>
-          </>
-        )}
+        {activeTab === "account" && <AccountTab />}
 
-        {activeTab === "license" && (
-          <>
-            <header className="page-header">
-              <h1 className="page-title">License</h1>
-              <p className="page-subtitle">Manage device activation for SwiftClick.</p>
-            </header>
-            <section className="card empty-state">
-              <span>License key activation and offline caching will live here.</span>
-            </section>
-          </>
-        )}
+        {activeTab === "license" && <LicenseTab />}
       </main>
     </div>
   );

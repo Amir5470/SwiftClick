@@ -13,6 +13,7 @@
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-global-shortcut": "^2.4.1",
     "@tauri-apps/plugin-opener": "^2",
+    "firebase": "^13.5.1",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.94.0",
     "react": "^19.1.0",
